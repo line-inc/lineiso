@@ -7,7 +7,7 @@
 # users receive it with "sudo pacman -Syu" / "lineos-update".
 
 pkgname=lineos-branding
-pkgver=${LINEOS_PKGVER:-1.0}
+pkgver=${LINEOS_PKGVER:-1.1}
 pkgrel=1
 pkgdesc="LineOS branding: os-release, zram swap, wallpapers, icons, avatars, Plasma look and feel, LineOS look for GNOME/Xfce/Cinnamon/MATE/Budgie/LXQt/LXDE/i3, login screen, boot animation"
 arch=('any')
