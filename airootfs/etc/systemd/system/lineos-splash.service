@@ -1,0 +1,25 @@
+# Plays the LineOS splash video fullscreen on tty1 right before the display
+# manager. Runs once per boot.
+[Unit]
+Description=LineOS Splash Video
+DefaultDependencies=no
+Conflicts=getty@tty1.service
+After=systemd-user-sessions.service plymouth-quit.service systemd-logind.service
+Before=sddm.service display-manager.service
+ConditionKernelCommandLine=!splash=none
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/plymouth quit --retain-splash
+ExecStart=/usr/bin/mpv --vo=drm --no-audio --really-quiet --no-config --no-input-default-bindings \
+          --no-osc --no-osd-bar --no-input-terminal --fs --end=30 /usr/share/lineos/splash.mp4
+TimeoutStartSec=35
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+
+[Install]
+WantedBy=graphical.target
