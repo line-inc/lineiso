@@ -29,3 +29,25 @@ xfce4-screenshooter	Line Screenshot	Line Captură	line-screenshot	Screenshooter 
 xfce4-taskmanager	Line Monitor	Line Monitor	line-monitor	Task Manager (Xfce)
 xfce-settings-manager	Advanced Settings	Setări avansate	line-settings-advanced	Settings Manager (Xfce)
 xfce4-appfinder	Line App Finder	Line Căutare aplicații	line-app-finder	Application Finder (Xfce)
+firefox	Line Browser	Line Browser	line-browser	Firefox (Mozilla)
+librewolf	Line Browser	Line Browser	line-browser	LibreWolf
+chromium	Line Browser	Line Browser	line-browser	Chromium
+brave-browser	Line Browser	Line Browser	line-browser	Brave
+org.mozilla.firefox	Line Browser	Line Browser	line-browser	Firefox (Mozilla)
+startpage	Line Browser	Line Browser	line-browser	LineBrowser
+libreoffice-writer	Line Document	Line Document	line-office-document	LibreOffice Writer
+libreoffice-calc	Line Spreadsheet	Line Calcul	line-office-spreadsheet	LibreOffice Calc
+libreoffice-impress	Line Presentation	Line Prezentare	line-office-presentation	LibreOffice Impress
+libreoffice-startcenter	Line Office	Line Office	line-office-document	LibreOffice
+org.kde.elisa	Line Music	Line Muzică	line-music	Elisa (KDE)
+rhythmbox	Line Music	Line Muzică	line-music	Rhythmbox
+vlc	Line Video	Line Video	line-video	VLC
+org.kde.dragon	Line Video	Line Video	line-video	Dragon Player (KDE)
+org.kde.neochat	Line Chat	Line Chat	line-chat	NeoChat (KDE)
+discord	Line Chat	Line Chat	line-chat	Discord
+telegram-desktop	Line Chat	Line Chat	line-chat	Telegram
+signal-desktop	Line Chat	Line Chat	line-chat	Signal
+org.kde.kmail2	Line Mail	Line Mail	line-mail	KMail (KDE)
+thunderbird	Line Mail	Line Mail	line-mail	Thunderbird
+org.kde.discover	Line Store	Line Magazin	line-install-app	Discover (KDE)
+pamac	Line Store	Line Magazin	line-install-app	Pamac

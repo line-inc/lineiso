@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff8a3c"/><stop offset="1" stop-color="#c44a0a"/></linearGradient></defs>
+<rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>
+<rect x="22" y="34" width="84" height="56" rx="6" fill="#ffffff"/><rect x="60" y="90" width="8" height="10" rx="0" fill="#c44a0a"/><rect x="40" y="100" width="48" height="4" rx="2" fill="#c44a0a"/><path d="M34 76l12-14 12 10 10-20 20 16" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

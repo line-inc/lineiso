@@ -103,6 +103,32 @@ ICONS = {
         rect(59, 28, 10, 34, 5) + path("M42 53h44L64 78z") + stroke("M32 76v12a8 8 0 0 0 8 8h48a8 8 0 0 0 8-8V76", 9)),
     "app-finder": ("#f7a6ff", "#a83cc4",
         f'<circle cx="57" cy="57" r="23" fill="none" stroke="{W}" stroke-width="9"/>' + stroke("M75 75l20 20", 11)),
+    "browser": ("#4aa8ff", "#1f6fe0",
+        circ(64, 64, 36) + stroke("M28 64h72M64 28c10 10 10 62 0 72M64 28c-10 10-10 62 0 72", 4.5)
+        + circ(64, 64, 36, "none") + f'<circle cx="64" cy="64" r="36" fill="none" stroke="{W}" stroke-width="5"/>'),
+    "office-document": ("#4a7bff", "#1f4bc8",
+        rect(34, 26, 60, 76, 7) + rect(44, 44, 40, 5, 2.5, "#c5d2ff") + rect(44, 57, 40, 5, 2.5, "#c5d2ff")
+        + rect(44, 70, 40, 5, 2.5, "#c5d2ff") + rect(44, 83, 24, 5, 2.5, "#c5d2ff")),
+    "office-spreadsheet": ("#1fb57a", "#0b7a4f",
+        rect(28, 32, 72, 64, 7) + "".join(rect(28, y, 72, 2, 0, "#0b7a4f") for y in (48, 60, 72, 84))
+        + "".join(rect(x, 32, 2, 64, 0, "#0b7a4f") for x in (52, 76))),
+    "office-presentation": ("#ff8a3c", "#c44a0a",
+        rect(22, 34, 84, 56, 6) + rect(60, 90, 8, 10, 0, "#c44a0a") + rect(40, 100, 48, 4, 2, "#c44a0a")
+        + stroke("M34 76l12-14 12 10 10-20 20 16", 4.5, W)),
+    "music": ("#e24aff", "#8b1fc8",
+        circ(50, 88, 11) + circ(84, 82, 11) + rect(57, 34, 6, 54, 3) + rect(91, 28, 6, 54, 3)
+        + path("M57 34l40-6v16l-40 6z")),
+    "video": ("#ff5f3c", "#c4290a",
+        circ(64, 64, 37) + path("M54 46.5c0-2.6 2.8-4.2 5-2.9l27 17.3c2 1.3 2 4.3 0 5.6L59 84.4c-2.2 1.4-5-.2-5-2.9z", W)),
+    "chat": ("#5fd0a8", "#1d8f74",
+        path("M28 50a16 16 0 0 1 16-16h40a16 16 0 0 1 16 16v20a16 16 0 0 1-16 16H60l-18 14V86h-2a16 16 0 0 1-16-16V50z")
+        + "".join(circ(x, 60, 4.5, "#1d8f74") for x in (50, 64, 78))),
+    "mail": ("#ffb020", "#c47a00",
+        rect(24, 38, 80, 52, 6) + path("M24 44l40 28 40-28v-6H24z", "#fff3bf")
+        + stroke("M24 44l40 28 40-28", 3, "#c47a00")),
+    "install-app": ("#39c653", "#14692a",
+        rect(40, 36, 48, 48, 8) + circ(64, 30, 6, W) + rect(61, 36, 6, 10, 0, "#14692a")
+        + stroke("M48 68l12 10 20-24", 7, "#14692a")),
 }
 
 os.makedirs(OUT, exist_ok=True)
