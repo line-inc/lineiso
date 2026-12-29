@@ -38,6 +38,20 @@ prepare() {
     # LineOS Setup: the installer is "the installer", not "Calamares", in the one
     # message that named it (modules missing at start-up)
     sed -i -e 's/"Calamares Initialization Failed"/"The installer could not start"/' -e 's/Calamares was unable to load all of the configured modules. "/The installer could not load all of its parts. "/' -e 's/"This is a problem with the way Calamares is being used by the distribution."/"Please report this to Line Inc. at https:\/\/lineinc.ro."/' "${srcdir}/calamares-${pkgver}/src/libcalamaresui/ViewManager.cpp"
+    # LineOS: drop windowsbootentry from the exec sequence. The upstream module
+    # raises an uncaught exception when no foreign ESP with Microsoft/Boot is
+    # present (every clean VM install hits this), which aborts the entire run.
+    # GRUB's os-prober still picks up Windows for dual-boot installs on real
+    # hardware, so losing this module costs nothing and unblocks every other
+    # install path.
+    sed -i -E '/^[[:space:]]*-[[:space:]]*windowsbootentry[[:space:]]*$/d' \
+        "${srcdir}/calamares-${pkgver}/data/eos/settings_online.conf" \
+        "${srcdir}/calamares-${pkgver}/data/eos/settings_offline.conf"
+    # LineOS: default the bootloader chooser to GRUB (upstream defaults to
+    # systemd-boot). GRUB supports more scenarios out of the box (BIOS, older
+    # firmware, btrfs snapshots, pretty theming) and is what LineOS recommends.
+    sed -i -E 's/^packageChoice:[[:space:]]*systemd-boot.*/packageChoice: grub/' \
+        "${srcdir}/calamares-${pkgver}/data/eos/modules/packagechooserq.conf"
 }
 
 build() {

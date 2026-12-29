@@ -38,7 +38,7 @@ Column {
             width: parent.width - 20
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Please select a <strong>bootloader</strong> option for your install, or leave the already selected default option, <strong>Systemd-boot</strong>.")
+            text: qsTr("Please select a <strong>bootloader</strong> option for your install, or leave the already selected default option, <strong>GRUB</strong>.")
             font.pointSize: 11
             color: "#ffffff"
             wrapMode: Text.WordWrap
@@ -71,7 +71,7 @@ Column {
             width: 187
             height: 14
             text: qsTr("Systemd-boot")
-            checked: true
+            checked: false
             hoverEnabled: true
             ButtonGroup.group: switchGroup
 
@@ -130,7 +130,7 @@ Column {
             width: 187
             height: 14
             text: qsTr("Grub")
-            checked: false
+            checked: true
             hoverEnabled: true
             ButtonGroup.group: switchGroup
 
