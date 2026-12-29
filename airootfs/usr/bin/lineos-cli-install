@@ -1,0 +1,265 @@
+#!/usr/bin/env bash
+#
+# LineOS CLI Installer
+# Copyright (c) Line Inc. - https://lineinc.ro
+#
+# Terminal-based installer (archinstall-style) for people who prefer a text
+# wizard to Calamares. Produces the same end state: pacstrapped system,
+# LineOS branding, GRUB bootloader, a user account and a desktop environment.
+#
+# Run as root from a LineOS live ISO:
+#   sudo lineos-cli-install
+
+set -euo pipefail
+
+# ---- Colors / UI ----
+C_RESET=$'\033[0m'
+C_GREEN=$'\033[38;2;57;198;83m'
+C_BOLD=$'\033[1m'
+C_DIM=$'\033[2m'
+C_RED=$'\033[31m'
+
+banner() {
+    cat <<EOF
+${C_GREEN}${C_BOLD}
+     ╔═══════════════════════════════════════╗
+     ║                                       ║
+     ║       LineOS CLI Installer            ║
+     ║          by Line Inc.                 ║
+     ║                                       ║
+     ╚═══════════════════════════════════════╝${C_RESET}
+
+Terminal install flow. Everything you choose here will be summarised before anything
+gets written to disk, and nothing is irreversible until you confirm.
+
+EOF
+}
+
+die()  { echo "${C_RED}error:${C_RESET} $*" >&2; exit 1; }
+info() { echo "${C_GREEN}::${C_RESET} $*"; }
+ask()  {
+    local prompt="$1" default="${2:-}" reply
+    if [[ -n $default ]]; then
+        read -r -p "$prompt [$default]: " reply
+        echo "${reply:-$default}"
+    else
+        read -r -p "$prompt: " reply
+        echo "$reply"
+    fi
+}
+ask_secret() {
+    local prompt="$1" reply
+    read -rs -p "$prompt: " reply; echo >&2
+    echo "$reply"
+}
+confirm() {
+    local reply
+    read -r -p "$1 [y/N]: " reply
+    [[ $reply =~ ^[Yy] ]]
+}
+
+# ---- Preflight ----
+[[ $EUID -eq 0 ]] || die "Run as root: sudo lineos-cli-install"
+[[ -d /sys/firmware/efi ]] && FIRMWARE=uefi || FIRMWARE=bios
+info "Detected firmware: $FIRMWARE"
+
+# Internet reachability (needed for pacstrap unless the live ISO caches everything)
+if ! curl -fsS --max-time 5 https://line-inc.github.io/lineiso/x86_64/lineos.db \
+     -o /dev/null 2>/dev/null; then
+    echo "${C_RED}warn:${C_RESET} LineOS mirror not reachable. Check your network before continuing."
+    confirm "Continue anyway (offline install from the live ISO cache)?" || exit 0
+    OFFLINE=1
+else
+    OFFLINE=0
+fi
+
+banner
+
+# ---- 1. Disk ----
+info "Available block devices:"
+lsblk -dpno NAME,SIZE,MODEL | grep -Ev "loop|sr0"
+echo
+DISK=$(ask "Disk to install LineOS on (e.g. /dev/sda or /dev/nvme0n1)")
+[[ -b $DISK ]] || die "Not a block device: $DISK"
+
+# ---- 2. Partitioning plan ----
+echo
+info "Partition scheme:"
+echo "  1) Erase the disk and install LineOS on all of it (recommended for VMs)"
+echo "  2) Use existing partitions (I'll ask which)"
+SCHEME=$(ask "Pick 1 or 2" "1")
+case $SCHEME in
+    1) PART_MODE=wipe ;;
+    2) PART_MODE=manual ;;
+    *) die "Invalid choice" ;;
+esac
+
+if [[ $PART_MODE = manual ]]; then
+    ROOT_PART=$(ask "Root (/) partition (e.g. ${DISK}2)")
+    [[ -b $ROOT_PART ]] || die "Not a block device: $ROOT_PART"
+    if [[ $FIRMWARE = uefi ]]; then
+        ESP=$(ask "EFI System Partition (e.g. ${DISK}1)")
+        [[ -b $ESP ]] || die "Not a block device: $ESP"
+    fi
+fi
+
+# ---- 3. Filesystem ----
+echo
+echo "Filesystems: ext4 (safe default), btrfs (snapshots), xfs (big files)"
+FS=$(ask "Root filesystem" "ext4")
+case $FS in ext4|btrfs|xfs) ;; *) die "Unsupported filesystem: $FS" ;; esac
+
+# ---- 4. Hostname / user / passwords ----
+echo
+HOSTNAME=$(ask "Hostname" "lineos")
+USERNAME=$(ask "Username" "liveuser")
+USER_PASS=$(ask_secret "Password for $USERNAME")
+[[ -n $USER_PASS ]] || die "Password cannot be empty"
+ROOT_PASS=$(ask_secret "Password for root")
+[[ -n $ROOT_PASS ]] || die "Password cannot be empty"
+
+# ---- 5. Timezone / locale ----
+TIMEZONE=$(ask "Timezone" "Europe/Bucharest")
+[[ -f /usr/share/zoneinfo/$TIMEZONE ]] || die "Unknown timezone: $TIMEZONE"
+LOCALE=$(ask "Locale" "en_US.UTF-8")
+
+# ---- 6. Desktop ----
+echo
+echo "Desktop environments:"
+echo "  1) KDE Plasma (LineOS default)"
+echo "  2) XFCE4 (lightweight)"
+echo "  3) GNOME"
+echo "  4) None (CLI only)"
+DE_CHOICE=$(ask "Pick 1-4" "1")
+case $DE_CHOICE in
+    1) DE_PKGS="plasma-meta sddm dolphin konsole" ;;
+    2) DE_PKGS="xfce4 xfce4-goodies lightdm lightdm-gtk-greeter" ;;
+    3) DE_PKGS="gnome gdm" ;;
+    4) DE_PKGS="" ;;
+    *) die "Invalid choice" ;;
+esac
+
+# ---- 7. Summary ----
+echo
+cat <<EOF
+${C_BOLD}Install summary${C_RESET}
+  Disk           : $DISK   (mode: $PART_MODE)
+  Root FS        : $FS
+  Firmware       : $FIRMWARE   (bootloader: GRUB)
+  Hostname       : $HOSTNAME
+  User           : $USERNAME
+  Timezone       : $TIMEZONE
+  Locale         : $LOCALE
+  Desktop        : $DE_CHOICE${DE_PKGS:+   ($DE_PKGS)}
+  Online mirror  : $([[ $OFFLINE -eq 0 ]] && echo yes || echo no)
+EOF
+confirm "${C_BOLD}Proceed with install?${C_RESET} This will erase data on $DISK if 'wipe' was chosen" \
+    || { info "Cancelled."; exit 0; }
+
+# ---- 8. Partition + mount ----
+if [[ $PART_MODE = wipe ]]; then
+    info "Wiping $DISK and creating partitions"
+    sgdisk --zap-all "$DISK" >/dev/null
+    if [[ $FIRMWARE = uefi ]]; then
+        sgdisk -n1:0:+512M -t1:ef00 -c1:"ESP" \
+               -n2:0:0     -t2:8300 -c2:"LineOS" "$DISK" >/dev/null
+        ESP="${DISK}1"; ROOT_PART="${DISK}2"
+        [[ $DISK =~ nvme ]] && { ESP="${DISK}p1"; ROOT_PART="${DISK}p2"; }
+    else
+        sgdisk -n1:0:+1M   -t1:ef02 -c1:"BIOS" \
+               -n2:0:0     -t2:8300 -c2:"LineOS" "$DISK" >/dev/null
+        ROOT_PART="${DISK}2"
+        [[ $DISK =~ nvme ]] && ROOT_PART="${DISK}p2"
+    fi
+    partprobe "$DISK"
+fi
+
+info "Formatting $ROOT_PART as $FS"
+case $FS in
+    ext4)  mkfs.ext4  -F -L LineOS "$ROOT_PART" ;;
+    btrfs) mkfs.btrfs -f -L LineOS "$ROOT_PART" ;;
+    xfs)   mkfs.xfs   -f -L LineOS "$ROOT_PART" ;;
+esac
+if [[ $FIRMWARE = uefi ]]; then
+    info "Formatting $ESP as FAT32"
+    mkfs.fat -F32 -n EFI "$ESP"
+fi
+
+MNT=/mnt/lineos
+mkdir -p "$MNT"
+mount "$ROOT_PART" "$MNT"
+if [[ $FIRMWARE = uefi ]]; then
+    mkdir -p "$MNT/boot"
+    mount "$ESP" "$MNT/boot"
+fi
+
+# ---- 9. pacstrap ----
+info "Installing base system — this takes a few minutes"
+PKGS=(
+    base base-devel linux linux-firmware intel-ucode amd-ucode
+    networkmanager grub efibootmgr
+    sudo nano vim git curl wget openssh
+    lineos-branding lineos-settings lineos-welcome lineos-keyring
+    $DE_PKGS
+)
+if [[ $OFFLINE -eq 0 ]]; then
+    pacstrap -K "$MNT" "${PKGS[@]}"
+else
+    # Offline fallback: copy the live rootfs instead of pacstrap
+    info "Cloning live filesystem (offline)"
+    rsync -aAXx --info=progress2 \
+        --exclude={"/dev/*","/proc/*","/sys/*","/tmp/*","/run/*","/mnt/*","/media/*","/lost+found"} \
+        / "$MNT/"
+fi
+
+# ---- 10. fstab, locale, timezone, hostname ----
+genfstab -U "$MNT" >> "$MNT/etc/fstab"
+ln -sf "/usr/share/zoneinfo/$TIMEZONE" "$MNT/etc/localtime"
+echo "$LOCALE UTF-8" >> "$MNT/etc/locale.gen"
+echo "LANG=$LOCALE" > "$MNT/etc/locale.conf"
+echo "$HOSTNAME" > "$MNT/etc/hostname"
+
+# ---- 11. Chroot work ----
+info "Configuring the new system"
+arch-chroot "$MNT" /bin/bash <<CHROOT
+set -e
+locale-gen >/dev/null
+hwclock --systohc
+systemctl enable NetworkManager
+systemctl enable sddm.service 2>/dev/null || systemctl enable lightdm.service 2>/dev/null || systemctl enable gdm.service 2>/dev/null || true
+
+echo "root:$ROOT_PASS" | chpasswd
+useradd -m -G wheel -s /bin/bash "$USERNAME"
+echo "$USERNAME:$USER_PASS" | chpasswd
+echo "%wheel ALL=(ALL:ALL) ALL" > /etc/sudoers.d/10-wheel
+chmod 440 /etc/sudoers.d/10-wheel
+
+# GRUB
+if [[ "$FIRMWARE" = uefi ]]; then
+    grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=LineOS
+else
+    grub-install --target=i386-pc "$DISK"
+fi
+# Apply LineOS GRUB background if the branding package put one in place
+if [[ -f /usr/share/lineos/grub-background.png ]]; then
+    sed -i 's|^#*GRUB_BACKGROUND=.*|GRUB_BACKGROUND=/usr/share/lineos/grub-background.png|' /etc/default/grub
+fi
+grub-mkconfig -o /boot/grub/grub.cfg
+CHROOT
+
+# ---- 12. Unmount + done ----
+info "Unmounting"
+sync
+umount -R "$MNT"
+
+cat <<EOF
+
+${C_GREEN}${C_BOLD}Done.${C_RESET} LineOS is installed on $DISK.
+
+Reboot and remove the live medium:
+  ${C_BOLD}reboot${C_RESET}
+
+First login:
+  user: $USERNAME
+  root password was set during install
+EOF

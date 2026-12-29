@@ -38,7 +38,7 @@ Column {
             width: parent.width - 20
             anchors.centerIn: parent
             horizontalAlignment: Text.AlignHCenter
-            text: qsTr("Please select a <strong>bootloader</strong> option for your install, or leave the already selected default option, <strong>GRUB</strong>.")
+            text: qsTr("Choose how <strong>LineOS</strong> boots on your computer. The default, <strong>GRUB</strong>, works on BIOS and UEFI, supports btrfs snapshots and a themed menu — recommended for most users.")
             font.pointSize: 11
             color: "#ffffff"
             wrapMode: Text.WordWrap
@@ -56,7 +56,7 @@ Column {
             width: 600
             height: 90
             anchors.centerIn: parent
-            text: qsTr("<strong>Systemd-boot</strong><br><br>provides a simple experience<br>which will work for most circumstances.<br>This is the default option for <strong>LineOS</strong>.")
+            text: qsTr("<strong>LineBoot</strong> (systemd-boot)<br><br>Minimal, fast and unthemed — a clean text menu on UEFI only.<br>Pick this if you have a UEFI system and want the simplest setup.")
             font.pointSize: 10
             color: "#ffffff"
             anchors.verticalCenterOffset: 0
@@ -70,7 +70,7 @@ Column {
             y: 90
             width: 187
             height: 14
-            text: qsTr("Systemd-boot")
+            text: qsTr("LineBoot")
             checked: false
             hoverEnabled: true
             ButtonGroup.group: switchGroup

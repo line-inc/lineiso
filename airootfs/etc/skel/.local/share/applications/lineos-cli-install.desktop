@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=LineOS Setup (Terminal)
+GenericName=Terminal Installer
+Comment=Install LineOS from a text wizard (like archinstall)
+Icon=lineos-icon
+Exec=konsole -e sudo lineos-cli-install
+Terminal=false
+Categories=System;Setup;
+Keywords=install;setup;terminal;cli;archinstall;
