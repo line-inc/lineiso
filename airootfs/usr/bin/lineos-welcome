@@ -43,12 +43,35 @@ run_in_terminal() {
 
 update_mirrors_and_keyrings() {
     run_in_terminal "Update Mirrors & Keyrings" '
+        set +e
+        echo "==> Checking Line Inc. CDN..."
+        if curl -fsS --max-time 5 https://cdn.lineinc.ro/arch/core/os/x86_64/lineos.db \
+             -o /dev/null 2>/dev/null; then
+            echo "    LineOS CDN reachable — keeping it at the top of the mirror list."
+            KEEP_CDN=1
+        else
+            echo "    LineOS CDN unreachable (offline, DNS, or regional block)."
+            KEEP_CDN=0
+        fi
+        echo
         echo "==> Ranking the fastest HTTPS Arch mirrors (reflector)..."
-        sudo reflector --protocol https --latest 20 --sort rate --save /etc/pacman.d/mirrorlist \
-            || echo "WARNING: reflector failed, keeping the current mirror list."
+        TMP=$(mktemp)
+        if sudo reflector --protocol https --latest 20 --sort rate --save "$TMP"; then
+            [ "$KEEP_CDN" = 1 ] && {
+                printf "## Line Inc. CDN (LineOS-first)\nServer = https://cdn.lineinc.ro/arch/\$repo/os/\$arch\n\n" | \
+                    sudo tee /etc/pacman.d/mirrorlist > /dev/null
+                sudo tee -a /etc/pacman.d/mirrorlist < "$TMP" > /dev/null
+            } || sudo mv "$TMP" /etc/pacman.d/mirrorlist
+            rm -f "$TMP"
+            echo "    Wrote new /etc/pacman.d/mirrorlist."
+        else
+            echo "    WARNING: reflector failed, keeping the current mirror list."
+            rm -f "$TMP"
+        fi
         echo
         echo "==> Refreshing package databases and keyrings..."
-        sudo pacman -Sy --needed --noconfirm archlinux-keyring endeavouros-keyring
+        sudo pacman -Sy --needed --noconfirm archlinux-keyring endeavouros-keyring lineos-keyring 2>/dev/null \
+            || sudo pacman -Sy --needed --noconfirm archlinux-keyring endeavouros-keyring
     '
 }
 
