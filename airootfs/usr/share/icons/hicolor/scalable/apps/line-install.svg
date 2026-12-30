@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 <!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->
-<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#39c653"/><stop offset="1" stop-color="#14692a"/></linearGradient></defs>
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1f2225"/><stop offset="1" stop-color="#0d0f11"/></linearGradient></defs>
 <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>
-<rect x="59" y="28" width="10" height="34" rx="5" fill="#ffffff"/><path d="M42 53h44L64 78z" fill="#ffffff"/><path d="M32 76v12a8 8 0 0 0 8 8h48a8 8 0 0 0 8-8V76" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="59" y="28" width="10" height="34" rx="5" fill="#e7e9ec"/><path d="M42 53h44L64 78z" fill="#e7e9ec"/><path d="M32 76v12a8 8 0 0 0 8 8h48a8 8 0 0 0 8-8V76" fill="none" stroke="#e7e9ec" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="106" width="72" height="4" rx="2" fill="#39c653" opacity="0.9"/>
 </svg>

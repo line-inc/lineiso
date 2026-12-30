@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 <!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->
-<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#a4b0b8"/><stop offset="1" stop-color="#5c6a74"/></linearGradient></defs>
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1f2225"/><stop offset="1" stop-color="#0d0f11"/></linearGradient></defs>
 <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>
-<path d="M67.6 27.2 L74.7 28.6 L77.2 39.3 L81.8 42.4 L92.6 40.5 L96.6 46.6 L90.8 55.9 L91.9 61.3 L100.8 67.6 L99.4 74.7 L88.7 77.2 L85.6 81.8 L87.5 92.6 L81.4 96.6 L72.1 90.8 L66.7 91.9 L60.4 100.8 L53.3 99.4 L50.8 88.7 L46.2 85.6 L35.4 87.5 L31.4 81.4 L37.2 72.1 L36.1 66.7 L27.2 60.4 L28.6 53.3 L39.3 50.8 L42.4 46.2 L40.5 35.4 L46.6 31.4 L55.9 37.2 L61.3 36.1Z" fill="#ffffff" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/><circle cx="64" cy="64" r="12.5" fill="#66747e"/>
+<path d="M67.6 27.2 L74.7 28.6 L77.2 39.3 L81.8 42.4 L92.6 40.5 L96.6 46.6 L90.8 55.9 L91.9 61.3 L100.8 67.6 L99.4 74.7 L88.7 77.2 L85.6 81.8 L87.5 92.6 L81.4 96.6 L72.1 90.8 L66.7 91.9 L60.4 100.8 L53.3 99.4 L50.8 88.7 L46.2 85.6 L35.4 87.5 L31.4 81.4 L37.2 72.1 L36.1 66.7 L27.2 60.4 L28.6 53.3 L39.3 50.8 L42.4 46.2 L40.5 35.4 L46.6 31.4 L55.9 37.2 L61.3 36.1Z" fill="#e7e9ec" stroke="#e7e9ec" stroke-width="5" stroke-linejoin="round"/><circle cx="64" cy="64" r="12.5" fill="#8a8d94"/>
+<rect x="28" y="106" width="72" height="4" rx="2" fill="#39c653" opacity="0.9"/>
 </svg>

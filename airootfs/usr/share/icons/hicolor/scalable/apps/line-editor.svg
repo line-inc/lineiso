@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 <!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->
-<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#8b7bff"/><stop offset="1" stop-color="#5a3fe0"/></linearGradient></defs>
+<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#1f2225"/><stop offset="1" stop-color="#0d0f11"/></linearGradient></defs>
 <rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>
-<rect x="32" y="28" width="52" height="72" rx="7" fill="#ffffff"/><rect x="42" y="44" width="32" height="5" rx="2.5" fill="#b9acff"/><rect x="42" y="57" width="32" height="5" rx="2.5" fill="#b9acff"/><rect x="42" y="70" width="18" height="5" rx="2.5" fill="#b9acff"/><g transform="rotate(45 82 76)"><rect x="75" y="44" width="14" height="46" rx="3" fill="#ffc83d"/><rect x="75" y="44" width="14" height="9" rx="3" fill="#ff7a6b"/><path d="M75 90h14l-7 13z" fill="#10161a"/></g>
+<rect x="32" y="28" width="52" height="72" rx="7" fill="#e7e9ec"/><rect x="42" y="44" width="32" height="5" rx="2.5" fill="#8a8d94"/><rect x="42" y="57" width="32" height="5" rx="2.5" fill="#8a8d94"/><rect x="42" y="70" width="18" height="5" rx="2.5" fill="#8a8d94"/><g transform="rotate(45 82 76)"><rect x="75" y="44" width="14" height="46" rx="3" fill="#8a8d94"/><rect x="75" y="44" width="14" height="9" rx="3" fill="#8a8d94"/><path d="M75 90h14l-7 13z" fill="#1a1c1f"/></g>
+<rect x="28" y="106" width="72" height="4" rx="2" fill="#39c653" opacity="0.9"/>
 </svg>

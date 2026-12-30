@@ -131,11 +131,44 @@ ICONS = {
         + stroke("M48 68l12 10 20-24", 7, "#14692a")),
 }
 
+# Line family tile: dark graphite plate with a thin Line-green bottom accent
+# bar instead of the old per-app bright colours. Keeps every drawing above
+# unchanged (they are repainted in the family theme at render time).
+TILE_TOP, TILE_BOT = "#1f2225", "#0d0f11"
+ACCENT = "#39c653"
+
+def recolour(art):
+    """Repaint every per-app colour in the drawing to the family palette.
+    Dark grays for the plate, white for the main icon shape, Line-green
+    for any already-green detail (so the chat dots stay the brand green,
+    the install checkmark stays green, etc.); every other colour collapses
+    to a single neutral gray."""
+    import re
+    def repl(m):
+        hx = m.group(0).lower()
+        try:
+            r, g, b = int(hx[1:3],16), int(hx[3:5],16), int(hx[5:7],16)
+        except ValueError:
+            return hx
+        if r + g + b > 700: return "#e7e9ec"                    # near-white → bright
+        if r + g + b < 120: return "#1a1c1f"                    # near-black → dark
+        # Any noticeably green colour → Line accent green
+        if g > r + 12 and g > b + 12: return ACCENT
+        # Everything else → mid gray (keeps the dark + green discipline)
+        return "#8a8d94"
+    return re.sub(r'#[0-9a-fA-F]{6}', repl, art)
+
 os.makedirs(OUT, exist_ok=True)
-for name, (top, bottom, art) in ICONS.items():
-    g = f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>'
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n<!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->\n'
-           f'<defs>{g}</defs>\n<rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>\n{art}\n</svg>\n')
+for name, (_top, _bottom, art) in ICONS.items():
+    art = recolour(art)
+    g = (f'<linearGradient id="t" x1="0" y1="0" x2="0" y2="1">'
+         f'<stop stop-color="{TILE_TOP}"/><stop offset="1" stop-color="{TILE_BOT}"/></linearGradient>')
+    # Thin Line-green bar across the bottom of the tile ties the family together
+    accent_bar = f'<rect x="28" y="106" width="72" height="4" rx="2" fill="{ACCENT}" opacity="0.9"/>'
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">\n'
+           f'<!-- Line Inc. (https://lineinc.ro), made by tools/app-icons.py -->\n'
+           f'<defs>{g}</defs>\n<rect x="8" y="8" width="112" height="112" rx="26" fill="url(#t)"/>\n'
+           f'{art}\n{accent_bar}\n</svg>\n')
     with open(os.path.join(OUT, f"line-{name}.svg"), "w") as f:
         f.write(svg)
 print(len(ICONS), "icons in", os.path.relpath(OUT))
