@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# LineOS installer hook: install the desktop environment the user chose in
+# the packagechooser_desktop page. Runs AFTER unpackfs, in the host context
+# (dontChroot: true) with ROOT pointing at the installed system's mount.
+#
+#   lineos-desktop <plasma|lineenv|xfce|cli> <root>
+#
+# Line Inc. - https://lineinc.ro
+set -euo pipefail
+
+DESKTOP="${1:-plasma}"
+ROOT="${2:?usage: lineos-desktop <plasma|lineenv|xfce|cli> <root>}"
+
+[[ -d "$ROOT" ]] || { echo "lineos-desktop: not a directory: $ROOT" >&2; exit 2; }
+
+log()  { echo "==> lineos-desktop: $*"; }
+chroot_run() { arch-chroot "$ROOT" /bin/bash -c "$*"; }
+
+# ---- Choose packages + default session for each desktop ----
+case "$DESKTOP" in
+    plasma)
+        PKGS="plasma-meta sddm dolphin konsole kate spectacle gwenview kcalc"
+        DM="sddm"
+        SESSION_HINT="plasma"
+        ;;
+    lineenv)
+        PKGS="jwm tint2 feh dmenu pcmanfm xterm lxappearance xorg-server xorg-xinit lightdm lightdm-gtk-greeter dbus xdg-utils ttf-dejavu alsa-utils"
+        DM="lightdm"
+        SESSION_HINT="lineenv"
+        ;;
+    xfce)
+        PKGS="xfce4 xfce4-goodies lightdm lightdm-gtk-greeter xorg-server xorg-xinit"
+        DM="lightdm"
+        SESSION_HINT="xfce"
+        ;;
+    cli)
+        PKGS="openssh"
+        DM=""
+        SESSION_HINT=""
+        ;;
+    *)
+        echo "lineos-desktop: unknown desktop '$DESKTOP'" >&2
+        exit 2
+        ;;
+esac
+
+log "Installing packages for '$DESKTOP': $PKGS"
+chroot_run "pacman -Syu --noconfirm --needed $PKGS" || {
+    echo "pacman failed — continuing without failing the install" >&2
+}
+
+# ---- Display manager ----
+if [[ -n "$DM" ]]; then
+    log "Enabling $DM"
+    chroot_run "systemctl enable $DM.service"
+else
+    log "CLI-only install: not enabling any display manager"
+fi
+
+# ---- LineEnvironment: install the session, config, xsession entry ----
+if [[ "$DESKTOP" = lineenv ]]; then
+    log "Installing LineEnvironment session files"
+    install -Dm755 /dev/stdin "$ROOT/usr/local/bin/lineenv-session" <<'SESS'
+#!/bin/sh
+# LineEnvironment: splash (if present) → JWM
+if [ -f /usr/share/lineos/splash.mp4 ] && command -v mpv >/dev/null; then
+    mpv --fullscreen --no-audio --really-quiet --no-config \
+        --no-input-default-bindings --no-osc --cursor-autohide=always --no-border \
+        --loop-file=no /usr/share/lineos/splash.mp4 >/dev/null 2>&1 || true
+fi
+exec jwm
+SESS
+    install -Dm644 /dev/stdin "$ROOT/usr/share/xsessions/lineenv.desktop" <<'XSES'
+[Desktop Entry]
+Name=LineEnvironment
+Comment=Ultra-light JWM desktop by Line Inc.
+Exec=/usr/local/bin/lineenv-session
+Type=Application
+DesktopNames=LineEnvironment
+XSES
+    # JWM rc + tint2 panel: shipped in the live image under /etc/skel on
+    # Super Lite — copy from our live rootfs if present.
+    for src in /etc/skel/.jwmrc /etc/skel/.config/tint2/tint2rc; do
+        rel="${src#/}"
+        if [[ -r "/$rel" ]]; then
+            install -Dm644 "/$rel" "$ROOT/$rel"
+        fi
+    done
+    # LightDM: open on the LineEnvironment session by default
+    mkdir -p "$ROOT/etc/lightdm/lightdm.conf.d"
+    cat > "$ROOT/etc/lightdm/lightdm.conf.d/50-lineenv.conf" <<EOF
+[Seat:*]
+user-session=lineenv
+greeter-session=lightdm-gtk-greeter
+EOF
+fi
+
+# ---- Mark the choice so later scripts (and the user) can see it ----
+install -Dm644 /dev/stdin "$ROOT/etc/lineos-desktop" <<EOF
+# Written by the LineOS installer (packagechooser_desktop).
+DESKTOP=$DESKTOP
+SESSION=$SESSION_HINT
+DISPLAY_MANAGER=${DM:-none}
+EOF
+
+log "Done: $DESKTOP installed, DM=$DM"

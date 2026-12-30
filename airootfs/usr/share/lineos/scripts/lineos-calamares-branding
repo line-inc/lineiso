@@ -105,6 +105,31 @@ if "packagechooser@edition" not in text:
 PY
 done
 
+# ---- 3c. Desktop chooser page: KDE Plasma / LineEnvironment / XFCE / CLI
+# Runs on the online install type only; the offline ISO ships Plasma already
+# built-in and installs that regardless of the choice.
+for f in "$C"/settings_online.conf "$C"/settings.conf; do
+    [[ -f "$f" ]] || continue
+    python3 - "$f" << 'PY'
+import re, sys
+p = sys.argv[1]; text = open(p).read()
+if "packagechooser@desktop" not in text:
+    inst = ("- id:       desktop\n  module:   packagechooser\n  config:   packagechooser_desktop.conf\n"
+            "- id:       lineos_desktop\n  module:   contextualprocess\n  config:   contextualprocess_lineos_desktop.conf\n")
+    # Prepend both instance blocks
+    text = re.sub(r"^(instances:\s*\n)", lambda m: m.group(0) + inst, text, count=1, flags=re.M)
+    # Show the desktop page right after the edition page; run the contextual
+    # process right after the edition contextual process (both before umount).
+    text, n1 = re.subn(r"^([ \t]*)- packagechooser@edition[ \t]*$",
+                       r"\g<0>\n\1- packagechooser@desktop", text, count=1, flags=re.M)
+    text, n2 = re.subn(r"^([ \t]*)- contextualprocess@lineos_edition[ \t]*$",
+                       r"\g<0>\n\1- contextualprocess@lineos_desktop", text, count=1, flags=re.M)
+    if n1 != 1 or n2 != 1:
+        print("[lineos-calamares-branding] WARNING: %s: Desktop page not added (edition %d, ctx %d)" % (p, n1, n2))
+    open(p, "w").write(text)
+PY
+done
+
 # ---- 4. user-visible names in modules ------------------------------------
 [[ -f "$M/bootloader.conf" ]] && sed -i 's/^efiBootloaderId:.*/efiBootloaderId: "lineos"/' "$M/bootloader.conf"
 # quiet boot like the live ISO, so the LineOS boot animation is not covered by
